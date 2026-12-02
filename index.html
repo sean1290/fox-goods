@@ -37,7 +37,10 @@
   .pcard .img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s; }
   .pcard:hover .img img { transform: scale(1.03); }
   .pcard.on .img { outline-color: var(--ink); }
+  .pcard .dots { display: flex; gap: 0.375rem; margin-top: 0.625rem; }
+  .pcard .dot { width: 0.875rem; height: 0.875rem; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); display: block; }
   .pcard .nm { font-size: 0.875rem; margin: 0.625rem 0 2px; }
+  .pcard .dots + .nm { margin-top: 0.375rem; }
   .pcard .pr { font-weight: 700; font-size: 0.9375rem; }
 
   .detail { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
@@ -272,7 +275,10 @@ const PRODUCTS = [
     name: '폭스 후드티',
     price: 44000,
     desc: '기모 안감으로 보온성을 높인 부드러운 촉감의 후드티입니다. 소매, 밑단, 넥 라인의 적당한 신축성으로 편안하게 입을 수 있어요.',
-    images: ['images/hoodie-model.jpg', 'images/hoodie-back.jpg', 'images/hoodie-front.jpg'],
+    colors: [
+      { id: 'black', name: '블랙', swatch: '#1A1A1A',
+        images: ['images/hoodie-model.jpg', 'images/hoodie-back.jpg', 'images/hoodie-front.jpg'] }
+    ],
     sizeGroups: [
       { title: '성인', sizes: ['S', 'M', 'L', 'XL'] }
     ],
@@ -397,6 +403,16 @@ function renderGrid() {
     const box = document.createElement('div'); box.className = 'img';
     box.appendChild(img(imagesOf(p)[0], p.name));
     b.appendChild(box);
+    if (p.colors) {
+      const dots = document.createElement('div'); dots.className = 'dots';
+      p.colors.forEach(c => {
+        const d = document.createElement('span'); d.className = 'dot'; d.style.background = c.swatch;
+        d.title = c.name; d.setAttribute('aria-label', c.name);
+        d.onclick = e => { e.stopPropagation(); selectProduct(p, c); };
+        dots.appendChild(d);
+      });
+      b.appendChild(dots);
+    }
     b.insertAdjacentHTML('beforeend', `<div class="nm"></div><div class="pr">${won(p.price)}</div>`);
     b.querySelector('.nm').textContent = p.name;
     b.onclick = () => selectProduct(p);
@@ -404,10 +420,10 @@ function renderGrid() {
   });
 }
 
-function selectProduct(p) {
+function selectProduct(p, color) {
   const first = !state.product;
   state.product = p; state.size = null; state.qty = 1;
-  state.color = p.colors ? p.colors[0] : null;
+  state.color = color || (p.colors ? p.colors[0] : null);
   renderGrid();
   $('detail').classList.remove('hidden');
   renderColors(); renderGallery();
